@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neko Chat Agent</title>
+  <link rel="stylesheet" href="vendor/github-dark.min.css" />
+  <link rel="stylesheet" href="vendor/katex.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Custom Frameless Window 8-Edge Resize Handles -->
+    <div class="resize-handle resize-n" data-edge="n"></div>
+    <div class="resize-handle resize-s" data-edge="s"></div>
+    <div class="resize-handle resize-e" data-edge="e"></div>
+    <div class="resize-handle resize-w" data-edge="w"></div>
+    <div class="resize-handle resize-ne" data-edge="ne"></div>
+    <div class="resize-handle resize-nw" data-edge="nw"></div>
+    <div class="resize-handle resize-se" data-edge="se"></div>
+    <div class="resize-handle resize-sw" data-edge="sw"></div>
+
+    <!-- Top Navigation Bar (4 app controls + sleek frameless window controls) -->
+    <header class="topbar" data-drag-bar="true">
+      <div class="topbar-left">
+        <button id="btn-drawer" class="icon-btn" type="button" title="历史会话" aria-label="历史会话">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="profile-switcher-wrap">
+          <select id="profile-quick-select" class="profile-quick-select" title="切换 API 配置" aria-label="切换 API 配置"></select>
+          <svg class="select-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div class="topbar-drag-spacer"></div>
+
+      <div class="topbar-right">
+        <button id="btn-new-chat" class="icon-btn" type="button" title="新建对话" aria-label="新建对话">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <button id="btn-settings" class="icon-btn" type="button" title="设置" aria-label="设置">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <span class="win-divider" aria-hidden="true"></span>
+
+        <div class="win-controls">
+          <button class="win-btn" type="button" data-win-action="minimize" title="最小化" aria-label="最小化">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="6" y1="12" x2="18" y2="12"></line>
+            </svg>
+          </button>
+          <button class="win-btn" type="button" data-win-action="maximize" title="最大化" aria-label="最大化">
+            <svg class="icon-win-max" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+            </svg>
+            <svg class="icon-win-restore hidden" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="8" width="12" height="12" rx="1.8"></rect>
+              <path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"></path>
+            </svg>
+          </button>
+          <button class="win-btn win-close" type="button" data-win-action="close" title="关闭" aria-label="关闭">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Chat Viewport -->
+    <main id="chat-viewport" class="chat-viewport">
+      <div id="messages-container" class="messages-container"></div>
+    </main>
+
+    <!-- Bottom Input Dock -->
+    <footer class="composer-dock">
+      <div id="attachment-chips" class="attachment-chips hidden"></div>
+      <div class="composer-box">
+        <button id="btn-attach" class="icon-btn composer-icon-btn" type="button" title="添加附件" aria-label="添加附件">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+          </svg>
+        </button>
+
+        <textarea
+          id="chat-input"
+          class="chat-input"
+          rows="1"
+          placeholder="输入消息..."
+          autocomplete="off"
+          spellcheck="false"
+        ></textarea>
+
+        <button id="btn-send" class="icon-btn send-btn" type="button" title="发送" aria-label="发送">
+          <svg id="icon-send" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+          <svg id="icon-stop" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Left History Session Drawer -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+    <aside id="history-drawer" class="history-drawer" aria-hidden="true">
+      <div id="session-list" class="session-list"></div>
+    </aside>
+
+    <!-- Full-Screen Settings Overlay -->
+    <section id="settings-view" class="settings-view hidden" aria-hidden="true">
+      <header class="settings-topbar" data-drag-bar="true">
+        <button id="btn-settings-back" class="icon-btn" type="button" title="返回" aria-label="返回">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <div class="topbar-drag-spacer"></div>
+        <div class="win-controls">
+          <button class="win-btn" type="button" data-win-action="minimize" title="最小化" aria-label="最小化">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="6" y1="12" x2="18" y2="12"></line>
+            </svg>
+          </button>
+          <button class="win-btn" type="button" data-win-action="maximize" title="最大化" aria-label="最大化">
+            <svg class="icon-win-max" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+            </svg>
+            <svg class="icon-win-restore hidden" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="8" width="12" height="12" rx="1.8"></rect>
+              <path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"></path>
+            </svg>
+          </button>
+          <button class="win-btn win-close" type="button" data-win-action="close" title="关闭" aria-label="关闭">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="settings-body">
+        <div class="settings-profile-bar">
+          <div class="settings-select-wrap">
+            <select id="settings-profile-select" class="settings-select" title="选择 API 配置"></select>
+            <svg class="select-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+
+          <button id="btn-add-profile" class="icon-btn surface-btn" type="button" title="新增配置" aria-label="新增配置">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+
+          <button id="btn-delete-profile" class="icon-btn surface-btn danger-hover" type="button" title="删除配置" aria-label="删除配置">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+        </div>
+
+        <form id="settings-form" class="settings-form" autocomplete="off">
+          <div class="form-field">
+            <label for="field-name">配置名称</label>
+            <input id="field-name" type="text" placeholder="例如 DeepSeek / GPT-4o" />
+          </div>
+
+          <div class="form-field">
+            <label for="field-api-base">API Endpoint</label>
+            <input id="field-api-base" type="text" placeholder="https://api.openai.com/v1" />
+          </div>
+
+          <div class="form-field">
+            <label for="field-api-key">API Key</label>
+            <div class="password-wrap">
+              <input id="field-api-key" type="password" placeholder="sk-..." />
+              <button id="btn-toggle-key" class="icon-btn eye-btn" type="button" title="显示/隐藏" aria-label="显示/隐藏">
+                <svg id="icon-eye" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg id="icon-eye-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="field-model">Model Name</label>
+            <input id="field-model" type="text" placeholder="例如 deepseek-chat / gpt-4o" />
+          </div>
+
+          <div class="form-field">
+            <label for="field-reasoning">Reasoning Effort</label>
+            <input id="field-reasoning" type="text" placeholder="low / medium / high（留空则不发送）" />
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Subtle Drag Overlay -->
+    <div id="drop-overlay" class="drop-overlay hidden">
+      <div class="drop-ring">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Minimal Toast -->
+    <div id="toast" class="toast hidden" role="status"></div>
+  </div>
+
+  <script src="vendor/markdown-it.min.js"></script>
+  <script src="vendor/highlight.min.js"></script>
+  <script src="vendor/katex.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
