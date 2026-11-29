@@ -16,6 +16,11 @@ def main() -> None:
             "Offline vendor assets missing under web/vendor/. Run scripts/fetch_vendor.py first."
         )
 
+    # 图标文件路径（请确保上一步生成的 app.ico 放在项目根目录，或按实际路径修改）
+    icon_path = ROOT / "app.ico"
+    if not icon_path.exists():
+        raise FileNotFoundError(f"App icon missing: {icon_path}")
+
     cmd = [
         sys.executable,
         "-m",
@@ -26,8 +31,12 @@ def main() -> None:
         "--windowed",
         "--name",
         "NekoChatAgent",
+        "--icon",
+        str(icon_path),
         "--add-data",
         f"{web_dir};web",
+        "--add-data",
+        f"{icon_path};.",
         "--collect-all",
         "webview",
         "--hidden-import",
