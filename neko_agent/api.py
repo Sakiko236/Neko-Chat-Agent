@@ -231,8 +231,6 @@ class NekoAPI:
                 if role not in ("user", "assistant"):
                     continue
                 item: dict[str, Any] = {"role": role, "content": str(prev.get("content", ""))}
-                if role == "assistant" and prev.get("reasoning_content"):
-                    item["reasoning_content"] = prev["reasoning_content"]
                 api_messages.append(item)
             api_messages.append({"role": "user", "content": prepared.api_content})
 
